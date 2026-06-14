@@ -1,0 +1,232 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CupMaster - Qualification</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Tahoma,sans-serif;
+}
+
+body{
+    background:#0f172a;
+    min-height:100vh;
+    padding:30px;
+}
+
+h1{
+    text-align:center;
+    color:white;
+    margin-bottom:25px;
+}
+
+.container{
+    max-width:1200px;
+    margin:auto;
+}
+
+.group-card{
+    background:white;
+    border-radius:15px;
+    padding:20px;
+    margin-bottom:20px;
+}
+
+.group-title{
+    text-align:center;
+    color:#2563eb;
+    margin-bottom:15px;
+}
+
+.teams{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+}
+
+.team-btn{
+    padding:10px 15px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    background:#e2e8f0;
+    transition:.3s;
+    font-size:15px;
+}
+
+.team-btn:hover{
+    background:#cbd5e1;
+}
+
+.team-btn.selected{
+    background:#22c55e;
+    color:white;
+}
+
+.info{
+    text-align:center;
+    color:#cbd5e1;
+    margin-bottom:20px;
+}
+
+.next-btn{
+    width:100%;
+    margin-top:30px;
+    padding:15px;
+    border:none;
+    border-radius:12px;
+    background:#2563eb;
+    color:white;
+    font-size:18px;
+    cursor:pointer;
+}
+
+.next-btn:hover{
+    background:#1d4ed8;
+}
+</style>
+</head>
+<body>
+
+<h1>اختيار المتأهلين</h1>
+
+<div class="info">
+اختر المتأهلين من كل مجموعة حسب العدد المحدد
+</div>
+
+<div class="container">
+<div id="groupsContainer"></div>
+
+<button class="next-btn" onclick="saveQualified()">
+تأكيد المتأهلين
+</button>
+</div>
+
+<script>
+
+const tournament =
+JSON.parse(
+localStorage.getItem(
+"cupMasterTournament"
+));
+
+if(!tournament){
+    alert("قم بإنشاء بطولة أولاً");
+    window.location.href = "index.html";
+}
+
+const container =
+document.getElementById("groupsContainer");
+
+const qualifiedTeams = [];
+
+tournament.groups.forEach(group => {
+
+    const card =
+    document.createElement("div");
+
+    card.className =
+    "group-card";
+
+    card.innerHTML = `
+        <h2 class="group-title">
+            المجموعة ${group.name}
+        </h2>
+
+        <div class="teams"></div>
+    `;
+
+    container.appendChild(card);
+
+    const teamsDiv =
+    card.querySelector(".teams");
+
+    group.teams.forEach(team => {
+
+        const btn =
+        document.createElement("button");
+
+        btn.className = "team-btn";
+        btn.innerText = team;
+
+        btn.dataset.group =
+        group.name;
+
+        btn.onclick = () =>
+        toggleTeam(btn);
+
+        teamsDiv.appendChild(btn);
+
+    });
+
+});
+
+function toggleTeam(btn){
+
+    const group =
+    btn.dataset.group;
+
+    const selected =
+    document.querySelectorAll(
+    `.team-btn.selected[data-group="${group}"]`
+    );
+
+    const limit =
+    tournament.qualifiedCount;
+
+    if(
+        !btn.classList.contains("selected") &&
+        selected.length >= limit
+    ){
+        alert(
+        `يمكن اختيار ${limit} فقط من المجموعة ${group}`
+        );
+        return;
+    }
+
+    btn.classList.toggle("selected");
+}
+
+function saveQualified(){
+
+    const selected =
+    document.querySelectorAll(
+    ".team-btn.selected"
+    );
+
+    if(selected.length === 0){
+        alert("اختر المتأهلين أولاً");
+        return;
+    }
+
+    qualifiedTeams.length = 0;
+
+    selected.forEach(btn => {
+        qualifiedTeams.push(
+            btn.innerText.trim()
+        );
+    });
+
+    tournament.qualifiedTeams =
+    qualifiedTeams;
+
+    localStorage.setItem(
+    "cupMasterTournament",
+    JSON.stringify(tournament)
+    );
+
+    window.location.href =
+    "knockout.html";
+}
+
+</script>
+
+</body>
+</html>
+```

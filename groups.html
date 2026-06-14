@@ -1,0 +1,273 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CupMaster - Groups</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Tahoma,sans-serif;
+}
+
+body{
+    background:#0f172a;
+    min-height:100vh;
+    padding:30px;
+}
+
+h1{
+    text-align:center;
+    color:white;
+    margin-bottom:30px;
+}
+
+.groups-container{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+    gap:20px;
+}
+
+.group-card{
+    background:white;
+    border-radius:15px;
+    padding:20px;
+    box-shadow:0 5px 15px rgba(0,0,0,.2);
+}
+
+.group-title{
+    text-align:center;
+    color:#2563eb;
+    margin-bottom:15px;
+}
+
+.team-input{
+    display:flex;
+    gap:10px;
+    margin-bottom:15px;
+}
+
+.team-input input{
+    flex:1;
+    padding:10px;
+    border:2px solid #ddd;
+    border-radius:8px;
+}
+
+.team-input button{
+    border:none;
+    background:#2563eb;
+    color:white;
+    padding:10px 15px;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.team-list{
+    list-style:none;
+}
+
+.team-item{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:#f1f5f9;
+    margin-bottom:8px;
+    padding:10px;
+    border-radius:8px;
+}
+
+.delete-btn{
+    background:#ef4444;
+    color:white;
+    border:none;
+    padding:5px 10px;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+.save-btn{
+    width:100%;
+    margin-top:30px;
+    padding:15px;
+    border:none;
+    border-radius:12px;
+    background:#22c55e;
+    color:white;
+    font-size:18px;
+    cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<h1 id="tournamentTitle">المجموعات</h1>
+
+<div class="groups-container" id="groupsContainer"></div>
+
+<button class="save-btn" onclick="saveGroups()">
+حفظ المجموعات والانتقال للمتأهلين
+</button>
+
+<script>
+
+const tournament =
+JSON.parse(localStorage.getItem("cupMasterTournament"));
+
+if(!tournament){
+    window.location.href = "index.html";
+}
+
+document.getElementById("tournamentTitle").innerText =
+tournament.tournamentName;
+
+const groupsContainer =
+document.getElementById("groupsContainer");
+
+let groupsData = [];
+
+for(let i=0;i<tournament.groupsCount;i++){
+
+    const groupLetter =
+    String.fromCharCode(65+i);
+
+    groupsData.push({
+        name:groupLetter,
+        teams:[]
+    });
+
+    const card =
+    document.createElement("div");
+
+    card.className = "group-card";
+
+    card.innerHTML = `
+        <h2 class="group-title">
+            المجموعة ${groupLetter}
+        </h2>
+
+        <div class="team-input">
+            <input
+                type="text"
+                id="input-${groupLetter}"
+                placeholder="اسم الفريق أو اللاعب"
+            >
+
+            <button
+            onclick="addTeam('${groupLetter}')">
+                إضافة
+            </button>
+        </div>
+
+        <ul
+        class="team-list"
+        id="list-${groupLetter}">
+        </ul>
+    `;
+
+    groupsContainer.appendChild(card);
+}
+
+function addTeam(group){
+
+    const input =
+    document.getElementById(`input-${group}`);
+
+    const teamName =
+    input.value.trim();
+
+    if(teamName === ""){
+        alert("اكتب اسم الفريق");
+        return;
+    }
+
+    const groupObj =
+    groupsData.find(g => g.name === group);
+
+    if(groupObj.teams.includes(teamName)){
+        alert("هذا الفريق موجود بالفعل");
+        return;
+    }
+
+    groupObj.teams.push(teamName);
+
+    renderTeams(group);
+
+    input.value = "";
+}
+
+function renderTeams(group){
+
+    const list =
+    document.getElementById(`list-${group}`);
+
+    const groupObj =
+    groupsData.find(g => g.name === group);
+
+    list.innerHTML = "";
+
+    groupObj.teams.forEach((team,index)=>{
+
+        const li =
+        document.createElement("li");
+
+        li.className = "team-item";
+
+        li.innerHTML = `
+            <span>${team}</span>
+
+            <button
+            class="delete-btn"
+            onclick="deleteTeam('${group}',${index})">
+                حذف
+            </button>
+        `;
+
+        list.appendChild(li);
+
+    });
+}
+
+function deleteTeam(group,index){
+
+    const groupObj =
+    groupsData.find(g => g.name === group);
+
+    groupObj.teams.splice(index,1);
+
+    renderTeams(group);
+}
+
+function saveGroups(){
+
+    let totalTeams = 0;
+
+    groupsData.forEach(group=>{
+        totalTeams += group.teams.length;
+    });
+
+    if(totalTeams === 0){
+        alert("أضف فرقاً أولاً");
+        return;
+    }
+
+    tournament.groups = groupsData;
+
+    localStorage.setItem(
+        "cupMasterTournament",
+        JSON.stringify(tournament)
+    );
+
+    window.location.href =
+    "qualification.html";
+}
+
+</script>
+
+</body>
+</html>
+```

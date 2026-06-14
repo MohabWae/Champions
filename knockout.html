@@ -1,0 +1,336 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CupMaster - Knockout Stage</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Tahoma,sans-serif;
+}
+
+body{
+    background:#0f172a;
+    min-height:100vh;
+    padding:30px;
+    color:white;
+}
+
+h1{
+    text-align:center;
+    margin-bottom:30px;
+}
+
+#roundTitle{
+    text-align:center;
+    color:#60a5fa;
+    margin-bottom:25px;
+}
+
+.matches{
+    max-width:900px;
+    margin:auto;
+}
+
+.match{
+    background:#1e293b;
+    border-radius:15px;
+    padding:20px;
+    margin-bottom:20px;
+}
+
+.teams{
+    display:flex;
+    align-items:center;
+    gap:15px;
+}
+
+.team-btn{
+    flex:1;
+    border:none;
+    padding:15px;
+    border-radius:10px;
+    background:#334155;
+    color:white;
+    cursor:pointer;
+    font-size:16px;
+    transition:.3s;
+}
+
+.team-btn:hover{
+    background:#2563eb;
+}
+
+.team-btn.winner{
+    background:#22c55e;
+}
+
+.team-btn.loser{
+    background:#64748b;
+    opacity:.6;
+}
+
+.vs{
+    font-weight:bold;
+    font-size:18px;
+}
+
+.next-btn{
+    display:none;
+    width:100%;
+    max-width:400px;
+    margin:30px auto;
+    padding:15px;
+    border:none;
+    border-radius:12px;
+    background:#22c55e;
+    color:white;
+    font-size:18px;
+    cursor:pointer;
+}
+
+.info{
+    text-align:center;
+    margin-bottom:20px;
+    color:#cbd5e1;
+}
+</style>
+</head>
+<body>
+
+<h1>🏆 الأدوار الإقصائية</h1>
+
+<h2 id="roundTitle"></h2>
+
+<div class="info">
+اختر الفائز من كل مباراة
+</div>
+
+<div id="matchesContainer" class="matches"></div>
+
+<button
+id="nextRoundBtn"
+class="next-btn"
+onclick="nextRound()">
+الدور التالي
+</button>
+
+<script>
+
+const tournament =
+JSON.parse(
+localStorage.getItem(
+"cupMasterTournament"
+));
+
+if(
+!tournament ||
+!tournament.qualifiedTeams ||
+tournament.qualifiedTeams.length < 2
+){
+    alert("لا يوجد متأهلين");
+    window.location.href =
+    "index.html";
+}
+
+let currentTeams =
+[...tournament.qualifiedTeams];
+
+let winners = [];
+
+const matchesContainer =
+document.getElementById(
+"matchesContainer"
+);
+
+const nextRoundBtn =
+document.getElementById(
+"nextRoundBtn"
+);
+
+const roundTitle =
+document.getElementById(
+"roundTitle"
+);
+
+function getRoundName(count){
+
+    if(count === 2)
+    return "النهائي";
+
+    if(count === 4)
+    return "نصف النهائي";
+
+    if(count === 8)
+    return "ربع النهائي";
+
+    if(count === 16)
+    return "دور الـ16";
+
+    if(count === 32)
+    return "دور الـ32";
+
+    return `دور ${count}`;
+}
+
+function renderRound(){
+
+    winners = [];
+
+    matchesContainer.innerHTML = "";
+
+    nextRoundBtn.style.display =
+    "none";
+
+    roundTitle.innerText =
+    getRoundName(
+    currentTeams.length
+    );
+
+    for(
+        let i = 0;
+        i < currentTeams.length;
+        i += 2
+    ){
+
+        const team1 =
+        currentTeams[i];
+
+        const team2 =
+        currentTeams[i+1];
+
+        const match =
+        document.createElement(
+        "div"
+        );
+
+        match.className =
+        "match";
+
+        match.innerHTML = `
+        <div class="teams">
+
+            <button
+            class="team-btn">
+            ${team1}
+            </button>
+
+            <div class="vs">
+            VS
+            </div>
+
+            <button
+            class="team-btn">
+            ${team2}
+            </button>
+
+        </div>
+        `;
+
+        const buttons =
+        match.querySelectorAll(
+        ".team-btn"
+        );
+
+        let selected =
+        false;
+
+        buttons[0].onclick =
+        function(){
+
+            if(selected) return;
+
+            selected = true;
+
+            buttons[0]
+            .classList.add(
+            "winner"
+            );
+
+            buttons[1]
+            .classList.add(
+            "loser"
+            );
+
+            winners.push(team1);
+
+            checkRoundFinished();
+        };
+
+        buttons[1].onclick =
+        function(){
+
+            if(selected) return;
+
+            selected = true;
+
+            buttons[1]
+            .classList.add(
+            "winner"
+            );
+
+            buttons[0]
+            .classList.add(
+            "loser"
+            );
+
+            winners.push(team2);
+
+            checkRoundFinished();
+        };
+
+        matchesContainer
+        .appendChild(match);
+    }
+}
+
+function checkRoundFinished(){
+
+    if(
+    winners.length ===
+    currentTeams.length / 2
+    ){
+
+        nextRoundBtn.style.display =
+        "block";
+    }
+}
+
+function nextRound(){
+
+    if(winners.length === 1){
+
+        tournament.champion =
+        winners[0];
+
+        localStorage.setItem(
+        "cupMasterTournament",
+        JSON.stringify(
+        tournament
+        )
+        );
+
+        window.location.href =
+        "winner.html";
+
+        return;
+    }
+
+    currentTeams =
+    [...winners];
+
+    renderRound();
+}
+
+renderRound();
+
+</script>
+
+</body>
+</html>
+```
